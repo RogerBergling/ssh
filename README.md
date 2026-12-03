@@ -43,6 +43,7 @@ Import an existing config, paste it, or open a documented example. The parser un
 - Edit `HostName`, `User`, `Port`, key files, `ProxyJump`, `ProxyCommand`, agent settings, keepalives, forwards, host verification and connection sharing.
 - Add uncommon directives from a catalogue with help text.
 - Apply a security-first preset and see exactly what it changes.
+- **Bulk edit** any option across every Host block or the global defaults, with validation, a per-host preview and one-level undo. Use it for key-file changes, keepalives, forwards, custom directives or any other supported config.
 - Preserve unknown directives and `Match` blocks rather than silently dropping them.
 - See a live, deterministic generated file; copy it or download it as `config`.
 - Review findings for disabled host-key checks, `/dev/null` known_hosts, agent forwarding, password fallback, wildcard forward binds, legacy algorithms, unverified TLS, private key material and more.
@@ -95,17 +96,17 @@ Plus a searchable glossary.
 |---|---|
 | ![SSH Workbench home page](docs/screenshots/home.png) | ![Structured ssh_config editor](docs/screenshots/config.png) |
 
+| Bulk edit across all hosts | Security analysis |
+|---|---|
+| ![Bulk editing IdentityFile across every Host block](docs/screenshots/bulk-edit.png) | ![Security and correctness findings](docs/screenshots/analyze.png) |
+
 | Connection builder | Connection flow map |
 |---|---|
 | ![Connection and reverse tunnel builder](docs/screenshots/builder.png) | ![SSH connection flow diagram](docs/screenshots/diagram.png) |
 
-| Analysis | Learning track |
+| Learning track | Security model |
 |---|---|
-| ![Security and correctness findings](docs/screenshots/analyze.png) | ![SSH-over-TLS learning article](docs/screenshots/learn.png) |
-
-| Security model |
-|---|
-| ![Security and privacy page](docs/screenshots/security.png) |
+| ![SSH-over-TLS learning article](docs/screenshots/learn.png) | ![Security and privacy page](docs/screenshots/security.png) |
 
 The interface supports dark and light themes. Screenshots use documentation addresses only.
 

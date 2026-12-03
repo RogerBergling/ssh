@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { containsPrivateKeyMaterial, createEmptyDocument, parseSshConfig } from '../public/assets/js/ssh/parser.js';
+import { renderConfig } from '../public/assets/js/ssh/renderer.js';
 import { SAMPLES } from '../public/assets/js/data/samples.js';
 
 const SAMPLE = SAMPLES.find((item) => item.id === 'jump-bastion').text;
@@ -40,6 +41,24 @@ test('forwards and unknown directives are preserved', () => {
   assert.deepEqual(host.dynamicForwards, ['127.0.0.1:1080']);
   assert.equal(host.extraOptions.length, 2);
   assert.equal(host.extraOptions[0].keyword, 'CertificateFile');
+});
+
+test('global list and forward directives are normalised', () => {
+  const doc = parseSshConfig(`IdentityFile ~/.ssh/a "~/.ssh/key with space"
+LocalForward 127.0.0.1:3389 192.0.2.20:3389
+RemoteForward 127.0.0.1:9000:localhost:9000
+`);
+  assert.deepEqual(
+    doc.global.options.filter((option) => option.keyword === 'IdentityFile').map((option) => option.value),
+    ['~/.ssh/a', '~/.ssh/key with space'],
+  );
+  assert.deepEqual(
+    doc.global.options.filter((option) => option.keyword === 'LocalForward').map((option) => option.value),
+    ['127.0.0.1:3389:192.0.2.20:3389'],
+  );
+  const output = renderConfig(doc);
+  assert.match(output, /^IdentityFile "~\/\.ssh\/key with space"$/m);
+  assert.match(output, /^LocalForward 127\.0\.0\.1:3389 192\.0\.2\.20:3389$/m);
 });
 
 test('keyword=value syntax is accepted and normalised', () => {

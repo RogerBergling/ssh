@@ -11,6 +11,7 @@ import {
   SECURITY_PRESET_NOTES,
 } from '../ssh/catalog.js';
 import { renderDiff } from '../ssh/diff.js';
+import { openBulkEditDialog } from './bulk-edit.js';
 import { hostLabel, cloneHost, containsPrivateKeyMaterial, createEmptyDocument, createEmptyHost, parseSshConfig } from '../ssh/parser.js';
 import { renderConfig } from '../ssh/renderer.js';
 import { safeFilename } from '../ssh/shell.js';
@@ -122,8 +123,9 @@ function updateSaveStatus() {
   node.classList.toggle('dirty', state.dirty);
 }
 
-function markDirty({ save = true } = {}) {
+function markDirty({ save = true, clearUndo = true } = {}) {
   state.dirty = true;
+  if (clearUndo) state.bulkUndo = null;
   updateSaveStatus();
   if (save) persistSoon();
 }
@@ -403,7 +405,10 @@ function keyExplainer() {
       <div><span>3</span><p>Reference the private key path in <code>IdentityFile</code>; set <code>IdentitiesOnly yes</code> so the agent does not offer unrelated keys.</p></div>
       <div><span>4</span><p>Protect the file: <code>chmod 600 ~/.ssh/id_ed25519</code>, and keep <code>~/.ssh</code> at <code>700</code>.</p></div>
     </div>
-    <a href="#/learn/keys">Read the full key guide ${icon('arrow')}</a>
+    <div class="key-explainer-actions">
+      <a href="#/learn/keys">Read the full key guide ${icon('arrow')}</a>
+      <button class="button-like" type="button" data-action="bulk-edit" data-bulk-field="identities">${icon('layers')}Add or remove a key on every host</button>
+    </div>
   </div>`;
 }
 
@@ -644,7 +649,8 @@ function renderShell() {
       eyebrow: 'SSH config studio',
       title: 'Your ssh_config, with a safety net.',
       lede: 'Import a config, add hosts with guided controls, and see exactly what will be written. Every option has an explanation; risky values become visible findings instead of surprises.',
-      actions: `<button class="btn btn-ghost btn-sm" type="button" data-action="examples">${icon('book')}Examples</button>
+      actions: `<button class="btn btn-ghost btn-sm" type="button" data-action="bulk-edit">${icon('layers')}Bulk edit</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-action="examples">${icon('book')}Examples</button>
         <button class="btn btn-ghost btn-sm" type="button" data-action="import">${icon('upload')}Import</button>
         <button class="btn btn-ghost btn-sm" type="button" data-action="new">${icon('plus')}New</button>
         <button class="btn btn-ghost btn-sm" type="button" data-action="copy-config">${icon('copy')}Copy</button>
@@ -657,6 +663,7 @@ function renderShell() {
         <span class="studio-updated">${state.savedAt ? `Edited ${esc(formatRelative(state.savedAt))}` : ''}</span>
       </div>
       <div class="studio-meta-right">
+        ${state.bulkUndo ? `<button class="btn btn-ghost btn-sm" type="button" data-action="undo-bulk" title="${esc(state.bulkUndo.label)}">${icon('reset')}Undo bulk edit</button>` : ''}
         <span class="pill ${analysis.counts.error > 0 ? 'danger' : analysis.counts.warning > 0 ? 'warn' : 'ok'}">${analysis.score}/100 · ${esc(analysis.grade)}</span>
       </div>
     </div>
@@ -771,6 +778,50 @@ function moveHost(direction) {
   markDirty();
   paint();
   toast(direction < 0 ? 'Host moved earlier.' : 'Host moved later.', { tone: 'ok', duration: 1800 });
+}
+
+function openBulkEditor(initialField = 'identities') {
+  if (!state?.doc) return;
+  openBulkEditDialog({
+    doc: state.doc,
+    initialField,
+    onApply: (result, request, meta) => {
+      const snapshot = typeof structuredClone === 'function'
+        ? structuredClone(state.doc)
+        : JSON.parse(JSON.stringify(state.doc));
+      state.doc = result.doc;
+      state.selectedId = state.doc.hosts.some((host) => host.id === state.selectedId)
+        ? state.selectedId
+        : (state.doc.hosts[0]?.id || null);
+      state.bulkUndo = {
+        doc: snapshot,
+        label: request.target === 'global'
+          ? `Global ${meta.label}`
+          : `${meta.label} on ${result.changedCount} host${result.changedCount === 1 ? '' : 's'}`,
+      };
+      state.tab = request.target === 'global' ? 'global' : 'hosts';
+      markDirty({ clearUndo: false });
+      paint();
+      toast(
+        request.target === 'global'
+          ? 'Bulk change applied to the global defaults. Use Undo if this was not intended.'
+          : `Bulk change applied to ${result.changedCount} host${result.changedCount === 1 ? '' : 's'}. Use Undo if this was not intended.`,
+        { tone: 'ok', duration: 5200 },
+      );
+    },
+  });
+}
+
+function undoBulkEdit() {
+  if (!state.bulkUndo) return;
+  state.doc = state.bulkUndo.doc;
+  state.bulkUndo = null;
+  state.selectedId = state.doc.hosts.some((host) => host.id === state.selectedId)
+    ? state.selectedId
+    : (state.doc.hosts[0]?.id || null);
+  markDirty({ clearUndo: false });
+  paint();
+  toast('Bulk edit undone.', { tone: 'ok' });
 }
 
 function addHost() {
@@ -903,6 +954,8 @@ function attachEvents(view) {
         case 'examples': openExamplesDialog(loadSampleIntoEditor); break;
         case 'new': newDocument(); break;
         case 'add-host': addHost(); break;
+        case 'bulk-edit': openBulkEditor(button.dataset.bulkField || 'identities'); break;
+        case 'undo-bulk': undoBulkEdit(); break;
         case 'move-host': moveHost(Number(button.dataset.direction)); break;
         case 'duplicate-host': duplicateHost(); break;
         case 'delete-host': deleteHost(); break;

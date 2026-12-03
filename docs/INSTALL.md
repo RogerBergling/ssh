@@ -295,11 +295,12 @@ Use `http://ssh-workbench:8080` as the proxy upstream. Do not publish the app po
 1. Open the app.
 2. Open **SSH config** and import `~/.ssh/config`, paste it, or open an example.
 3. Select a host and edit its options. Read the help text; every control links to a learning article.
-4. Open **Analyze** for findings.
-5. Open **Preview** to copy or download the generated `config`.
-6. Open **Connection builder** to plan a jump, TLS transport or tunnel.
-7. Review the one-liner, `.sh`, Host block and flow diagram.
-8. Validate the result with your OpenSSH version before deploying.
+4. Use **Bulk edit** to apply a key file, option, forward or raw directive to every Host block or the global defaults. Review the preview and use **Undo bulk edit** if needed.
+5. Open **Analyze** for findings.
+6. Open **Preview** to copy or download the generated `config`.
+7. Open **Connection builder** to plan a jump, TLS transport or tunnel.
+8. Review the one-liner, `.sh`, Host block and flow diagram.
+9. Validate the result with your OpenSSH version before deploying.
 
 The app never writes to `~/.ssh/config`. You copy or download the result.
 

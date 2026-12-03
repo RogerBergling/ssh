@@ -68,6 +68,8 @@ Host app-via-jump
       h2('First value wins'),
       p('For most options, OpenSSH uses the <strong>first</strong> value it obtains while reading the config in order. That is why specific Host blocks normally come before broad blocks such as <code>Host *</code>. If two matching blocks set <code>User</code>, the earlier one wins unless a command-line option overrides it.'),
       callout('warn', 'The order matters more than the indentation', 'Put the most specific hosts first and put <code>Host *</code> defaults last. Do not put a <code>HostName</code> in <code>Host *</code>; it would apply to every host that does not override it.'),
+      h3('Bulk edits still follow these rules'),
+      p('The config studio has a <strong>Bulk edit</strong> action. Applying a change to <em>every Host block</em> writes the value explicitly into each block. Applying it to <em>global defaults</em> writes one directive before the hosts. For most scalar options the global value is read first and therefore wins; <code>IdentityFile</code> and forwarding directives are additive instead. The preview tells you how many hosts will change, and one level of undo is available until you make another edit.'),
       h2('See what OpenSSH actually resolved'),
       p('You do not have to guess which value won. Ask the client to print the effective configuration for a host:'),
       code('Inspect effective values', `ssh -G app | less

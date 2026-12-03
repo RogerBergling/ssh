@@ -249,17 +249,44 @@ export function parseSshConfig(input) {
         doc.global.comments.push(...pendingComments);
         pendingComments = [];
       }
-      const existing = doc.global.options.find(
-        (option) => option.keyword.toLowerCase() === lower && lower !== 'include',
-      );
-      if (existing) {
-        warnings.push({
-          line: lineNumber,
-          severity: 'warning',
-          message: `Global ${directive.keyword} appears more than once. OpenSSH uses the first value.`,
-        });
+      const globalInfo = FIELD_INFO.get(lower);
+      if (globalInfo?.kind === 'list') {
+        for (const item of tokenize(directive.value)) {
+          doc.global.options.push({ keyword: globalInfo.keyword, value: item });
+        }
+      } else if (globalInfo?.kind === 'forward') {
+        const type = globalInfo.property === 'localForwards' ? 'local' : globalInfo.property === 'remoteForwards' ? 'remote' : 'dynamic';
+        for (const item of parseForwardConfigValue(directive.value, type)) {
+          doc.global.options.push({ keyword: globalInfo.keyword, value: item });
+        }
+      } else if (globalInfo?.kind === 'raw') {
+        doc.global.options.push({ keyword: globalInfo.keyword, value: directive.value.trim() });
+      } else if (globalInfo) {
+        const existing = doc.global.options.find(
+          (option) => option.keyword.toLowerCase() === lower,
+        );
+        if (existing) {
+          warnings.push({
+            line: lineNumber,
+            severity: 'warning',
+            message: `Global ${directive.keyword} appears more than once. OpenSSH uses the first value.`,
+          });
+        } else {
+          doc.global.options.push({ keyword: globalInfo.keyword, value: parseSimple(directive.value) });
+        }
       } else {
-        doc.global.options.push({ keyword: directive.keyword, value: directive.value });
+        const existing = doc.global.options.find(
+          (option) => option.keyword.toLowerCase() === lower && lower !== 'include',
+        );
+        if (existing) {
+          warnings.push({
+            line: lineNumber,
+            severity: 'warning',
+            message: `Global ${directive.keyword} appears more than once. OpenSSH uses the first value.`,
+          });
+        } else {
+          doc.global.options.push({ keyword: directive.keyword, value: directive.value });
+        }
       }
       if (lower === 'include') {
         warnings.push({

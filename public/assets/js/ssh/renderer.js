@@ -71,6 +71,10 @@ export function renderHostBlock(host) {
   return `${hostToConfigLines(host).join('\n')}\n`;
 }
 
+const GLOBAL_FIELD_INFO = new Map(
+  HOST_OPTION_ORDER.map(([property, keyword, kind]) => [keyword.toLowerCase(), { property, keyword, kind }]),
+);
+
 function renderGlobal(global) {
   const lines = [];
   const comments = renderComments(global.comments);
@@ -79,7 +83,22 @@ function renderGlobal(global) {
     const keyword = sanitizeSingleLine(option.keyword);
     if (!isSafeKeyword(keyword)) continue;
     const value = sanitizeSingleLine(option.value);
-    lines.push(value ? `${keyword} ${value}` : keyword);
+    if (!value) {
+      lines.push(keyword);
+      continue;
+    }
+    const info = GLOBAL_FIELD_INFO.get(keyword.toLowerCase());
+    if (info?.kind === 'forward') {
+      const type = info.property === 'localForwards' ? 'local' : info.property === 'remoteForwards' ? 'remote' : 'dynamic';
+      const rendered = renderForwardConfigValue(value, type);
+      if (rendered) lines.push(`${keyword} ${rendered}`);
+    } else if (info?.kind === 'raw') {
+      lines.push(`${keyword} ${value}`);
+    } else if (info) {
+      lines.push(`${keyword} ${formatConfigValue(value)}`);
+    } else {
+      lines.push(`${keyword} ${value}`);
+    }
   }
   return lines;
 }
