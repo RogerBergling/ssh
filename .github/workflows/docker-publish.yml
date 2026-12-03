@@ -84,19 +84,3 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: true
           sbom: true
-
-      - name: Try to make the GHCR package public
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          for endpoint in \
-            "/user/packages/container/ssh/visibility" \
-            "/users/RogerBergling/packages/container/ssh/visibility" \
-            "/repos/RogerBergling/ssh/packages/container/ssh/visibility"
-          do
-            echo "Trying PATCH $endpoint"
-            gh api --method PATCH "$endpoint" -f visibility=public && exit 0
-          done
-          exit 1
