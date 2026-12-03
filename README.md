@@ -1,3 +1,5 @@
+> **Live demos and hosted apps:** <https://blog.bergling.net/apps/>
+
 # SSH Workbench
 
 **Project facts (2026-12-03):** version **1.0.0** · browser-only static SPA · zero runtime dependencies · MIT licensed.
