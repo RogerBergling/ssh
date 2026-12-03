@@ -1,0 +1,4 @@
+title = "SSH Workbench Gitleaks configuration"
+
+# The repository contains only documentation addresses and synthetic examples.
+# Add a narrowly scoped allowlist here only for a documented, fake test value.
