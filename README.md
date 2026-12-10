@@ -1,6 +1,6 @@
-> **Live demos and hosted apps:** <https://blog.bergling.net/apps/>
-
 # SSH Workbench
+
+> **Live demos and hosted apps:** <https://blog.bergling.net/apps/>
 
 **Project facts (2026-12-03):** version **1.0.0** · browser-only static SPA · zero runtime dependencies · MIT licensed.
 
@@ -17,6 +17,30 @@ Everything runs in the browser. There is no API, database, account, upload endpo
 import config → structure hosts → explain and validate → generate config
 choose route → add forwards → review command and flow → copy / download
 ```
+
+<img src="docs/ssh.svg" alt="SSH Workbench icon" width="96" height="96">
+
+[![blog.bergling.net](https://img.shields.io/badge/blog-blog.bergling.net-21759b?logo=wordpress&logoColor=white)](https://blog.bergling.net)
+
+## Screenshots
+
+| Home | SSH config studio |
+|---|---|
+| ![SSH Workbench home page](docs/screenshots/home.png) | ![Structured ssh_config editor](docs/screenshots/config.png) |
+
+| Bulk edit across all hosts | Security analysis |
+|---|---|
+| ![Bulk editing IdentityFile across every Host block](docs/screenshots/bulk-edit.png) | ![Security and correctness findings](docs/screenshots/analyze.png) |
+
+| Connection builder | Connection flow map |
+|---|---|
+| ![Connection and reverse tunnel builder](docs/screenshots/builder.png) | ![SSH connection flow diagram](docs/screenshots/diagram.png) |
+
+| Learning track | Security model |
+|---|---|
+| ![SSH-over-TLS learning article](docs/screenshots/learn.png) | ![Security and privacy page](docs/screenshots/security.png) |
+
+The interface supports dark and light themes. Screenshots use documentation addresses only.
 
 ## The easy way
 
@@ -91,26 +115,6 @@ Twelve articles, from the first keypair to SSH-over-TLS:
 - Hardening, certificates, troubleshooting and a command cheatsheet.
 
 Plus a searchable glossary.
-
-## Screenshots
-
-| Home | SSH config studio |
-|---|---|
-| ![SSH Workbench home page](docs/screenshots/home.png) | ![Structured ssh_config editor](docs/screenshots/config.png) |
-
-| Bulk edit across all hosts | Security analysis |
-|---|---|
-| ![Bulk editing IdentityFile across every Host block](docs/screenshots/bulk-edit.png) | ![Security and correctness findings](docs/screenshots/analyze.png) |
-
-| Connection builder | Connection flow map |
-|---|---|
-| ![Connection and reverse tunnel builder](docs/screenshots/builder.png) | ![SSH connection flow diagram](docs/screenshots/diagram.png) |
-
-| Learning track | Security model |
-|---|---|
-| ![SSH-over-TLS learning article](docs/screenshots/learn.png) | ![Security and privacy page](docs/screenshots/security.png) |
-
-The interface supports dark and light themes. Screenshots use documentation addresses only.
 
 ## Local setup
 
